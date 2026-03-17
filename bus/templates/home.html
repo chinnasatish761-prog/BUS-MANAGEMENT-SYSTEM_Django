@@ -1,0 +1,426 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+/* ====== HERO SECTION ====== */
+.hero-wrapper {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* animated road/journey bg */
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 50%, rgba(0,212,255,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 50%, rgba(124,58,237,0.07) 0%, transparent 55%);
+}
+
+.road-lines {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 120px;
+  z-index: 0; opacity: 0.12;
+}
+
+.hero-inner {
+  max-width: 1100px; width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  position: relative; z-index: 1;
+}
+
+/* TEXT SIDE */
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.25);
+  border-radius: 50px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #00d4ff;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.5px;
+}
+
+.badge-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #00d4ff;
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(0,212,255,0.5); }
+  50%       { opacity: 0.8; transform: scale(1.2); box-shadow: 0 0 0 5px rgba(0,212,255,0); }
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+  color: #fff;
+  margin-bottom: 1.2rem;
+}
+
+.gradient-word {
+  background: linear-gradient(90deg, #00d4ff, #7c3aed, #fbbf24);
+  background-size: 200% auto;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: shimmerText 4s linear infinite;
+}
+
+@keyframes shimmerText {
+  from { background-position: 0% center; }
+  to   { background-position: 200% center; }
+}
+
+.hero-desc {
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  max-width: 480px;
+}
+
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.btn-cta-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 32px;
+  background: linear-gradient(135deg, #00d4ff, #7c3aed);
+  border: none; border-radius: 50px;
+  color: white; font-weight: 800;
+  font-size: 1rem; text-decoration: none;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.3s;
+  box-shadow: 0 8px 30px rgba(0,212,255,0.35);
+  position: relative; overflow: hidden;
+}
+
+.btn-cta-primary::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transition: left 0.5s;
+}
+
+.btn-cta-primary:hover::before { left: 100%; }
+.btn-cta-primary:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 45px rgba(0,212,255,0.5);
+  color: white;
+}
+
+.btn-cta-secondary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px;
+  background: transparent;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 50px; color: rgba(255,255,255,0.7);
+  font-size: 1rem; text-decoration: none;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.3s;
+}
+
+.btn-cta-secondary:hover {
+  border-color: var(--accent, #00d4ff);
+  color: #00d4ff;
+  background: rgba(0,212,255,0.06);
+}
+
+/* Stats row */
+.hero-stats {
+  display: flex; gap: 2rem; margin-top: 2.5rem;
+}
+
+.stat-item { text-align: left; }
+
+.stat-num {
+  font-size: 1.8rem; font-weight: 900; color: #fff;
+  line-height: 1;
+  background: linear-gradient(90deg, #00d4ff, #7c3aed);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+  font-size: 0.78rem; color: rgba(255,255,255,0.4);
+  font-weight: 500; margin-top: 2px;
+}
+
+/* BUS VISUAL SIDE */
+.bus-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.bus-3d {
+  position: relative;
+  animation: busBounce 4s ease-in-out infinite;
+}
+
+@keyframes busBounce {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%       { transform: translateY(-15px) rotate(1deg); }
+}
+
+.bus-emoji-large { font-size: 9rem; filter: drop-shadow(0 0 30px rgba(0,212,255,0.4)); }
+
+.bus-trail {
+  display: flex; gap: 6px;
+}
+
+.trail-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(0,212,255,0.4);
+  animation: trailAnim 1.5s ease-in-out infinite;
+}
+
+.trail-dot:nth-child(2) { animation-delay: 0.2s; width: 6px; height: 6px; }
+.trail-dot:nth-child(3) { animation-delay: 0.4s; width: 4px; height: 4px; opacity: 0.5; }
+
+@keyframes trailAnim {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50%       { opacity: 1; transform: scale(1.3); }
+}
+
+/* Feature pills */
+.feature-pills {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center;
+}
+
+.pill {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 16px;
+  background: rgba(15,21,40,0.8);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 50px;
+  font-size: 0.85rem; color: rgba(255,255,255,0.7);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s;
+}
+
+.pill:hover {
+  border-color: rgba(0,212,255,0.4);
+  color: #00d4ff;
+  box-shadow: 0 0 15px rgba(0,212,255,0.15);
+}
+
+.pill-icon { font-size: 1rem; }
+
+/* Bus listing section (optional if buses shown) */
+.buses-section {
+  max-width: 1100px; margin: 3rem auto; padding: 0 1.5rem;
+}
+
+.bus-card {
+  background: rgba(15,21,40,0.8);
+  border: 1px solid rgba(0,212,255,0.12);
+  border-radius: 18px;
+  padding: 1.5rem 1.8rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  margin-bottom: 1rem;
+  transition: all 0.3s; cursor: pointer;
+  backdrop-filter: blur(10px);
+  text-decoration: none;
+  color: inherit;
+}
+
+.bus-card:hover {
+  border-color: rgba(0,212,255,0.35);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0,212,255,0.1);
+  transform: translateY(-3px);
+  color: inherit;
+}
+
+.bus-card-icon {
+  width: 55px; height: 55px; min-width: 55px;
+  background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(124,58,237,0.15));
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+
+.bus-card-info { flex: 1; }
+
+.bus-card-name {
+  font-size: 1.1rem; font-weight: 700; color: #fff;
+  margin-bottom: 3px;
+}
+
+.bus-card-route {
+  font-size: 0.9rem; color: rgba(255,255,255,0.5);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.route-arrow { color: #00d4ff; }
+
+.bus-card-meta {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+
+.bus-price {
+  font-size: 1.3rem; font-weight: 800; color: #fbbf24;
+}
+
+.bus-seats-badge {
+  padding: 4px 12px; border-radius: 50px;
+  font-size: 0.78rem; font-weight: 600;
+}
+
+.seats-ok { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+.seats-low { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+.seats-full { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+
+@media (max-width: 768px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 2.5rem; text-align: center; }
+  .bus-visual { order: -1; }
+  .bus-emoji-large { font-size: 6rem; }
+  .hero-actions, .hero-stats { justify-content: center; }
+  .hero-stats { gap: 1.5rem; }
+  .stat-item { text-align: center; }
+  .bus-card { flex-direction: column; text-align: center; }
+  .bus-card-meta { align-items: center; }
+}
+</style>
+
+<!-- HERO -->
+<div class="hero-wrapper">
+  <div class="hero-bg"></div>
+
+  <div class="hero-inner">
+    <!-- Text -->
+    <div style="animation: fadeInUp 0.6s ease both;">
+      <div class="hero-badge">
+        <div class="badge-dot"></div>
+        Live Booking Available
+      </div>
+
+      <h1 class="hero-title">
+        Travel <span class="gradient-word">Smarter</span><br>
+        Book <span class="gradient-word">Faster</span>
+      </h1>
+
+      <p class="hero-desc">
+        India's most advanced bus reservation platform. Search, select seats, and get your digital ticket in under 60 seconds.
+      </p>
+
+      <div class="hero-actions">
+        <a href="{% url 'search_bus' %}" class="btn-cta-primary">
+          <i class="fa fa-search"></i> Search Buses
+        </a>
+        <a href="{% url 'search_bus' %}" class="btn-cta-secondary">
+          <i class="fa fa-map-marker-alt"></i> View Routes
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">500+</div>
+          <div class="stat-label">Daily Routes</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Happy Travelers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">99%</div>
+          <div class="stat-label">On-time Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="bus-visual" style="animation: fadeInUp 0.8s ease 0.2s both;">
+      <div class="bus-3d">
+        <div class="bus-emoji-large">🚌</div>
+      </div>
+      <div class="bus-trail">
+        <div class="trail-dot"></div>
+        <div class="trail-dot"></div>
+        <div class="trail-dot"></div>
+      </div>
+      <div class="feature-pills">
+        <div class="pill"><span class="pill-icon">⚡</span> Instant Booking</div>
+        <div class="pill"><span class="pill-icon">🔒</span> Secure Payments</div>
+        <div class="pill"><span class="pill-icon">🎫</span> E-Ticket</div>
+        <div class="pill"><span class="pill-icon">🗺️</span> Live Routes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AVAILABLE BUSES SECTION (if admin adds them) -->
+{% if buses %}
+<div class="buses-section" style="animation: fadeInUp 0.8s ease 0.3s both;">
+  <div style="text-align:center;margin-bottom:2rem;">
+    <h2 style="font-size:1.8rem;font-weight:800;color:#fff;">
+      Available <span style="background:linear-gradient(90deg,#00d4ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Buses</span>
+    </h2>
+    <div style="width:50px;height:4px;background:linear-gradient(90deg,#00d4ff,#7c3aed);border-radius:2px;margin:0.6rem auto 0;"></div>
+  </div>
+
+  {% for bus in buses %}
+  <a href="{% url 'book_bus' bus.id %}" class="bus-card">
+    <div class="bus-card-icon">🚌</div>
+    <div class="bus-card-info">
+      <div class="bus-card-name">{{ bus.name }} <span style="font-size:0.85rem;color:#64748b;font-weight:400;">#{{ bus.number }}</span></div>
+      <div class="bus-card-route">
+        <i class="fa fa-map-marker-alt" style="color:#00d4ff;font-size:12px;"></i>
+        {{ bus.source }}
+        <span class="route-arrow">→</span>
+        {{ bus.destination }}
+        <span style="color:#64748b;font-size:0.85rem;">| {{ bus.date }} {{ bus.time }}</span>
+      </div>
+    </div>
+    <div class="bus-card-meta">
+      <div class="bus-price">₹{{ bus.price }}</div>
+      <div class="bus-seats-badge {% if bus.available_seats > 10 %}seats-ok{% elif bus.available_seats > 0 %}seats-low{% else %}seats-full{% endif %}">
+        {% if bus.available_seats > 0 %}
+          {{ bus.available_seats }} seats left
+        {% else %}
+          Sold Out
+        {% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+// Animate stats counter
+window.addEventListener('load', () => {
+  const nums = document.querySelectorAll('.stat-num');
+  nums.forEach(el => {
+    const target = parseInt(el.textContent);
+    if(isNaN(target)) return;
+    let start = 0;
+    const step = target / 60;
+    const suffix = el.textContent.replace(/[0-9]/g, '');
+    const timer = setInterval(() => {
+      start += step;
+      if(start >= target) { el.textContent = target + suffix; clearInterval(timer); }
+      else { el.textContent = Math.floor(start) + suffix; }
+    }, 25);
+  });
+});
+</script>
+
+{% endblock %}

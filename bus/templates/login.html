@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – BusGo</title>
+<meta name="description" content="Login to BusGo bus reservation system">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --gold: #fbbf24;
+  --bg: #080c18;
+  --font: 'Outfit', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ====== ANIMATED BACKGROUND ====== */
+.bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(124,58,237,0.2) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(0,212,255,0.15) 0%, transparent 50%),
+    linear-gradient(160deg, #080c18, #0f1528, #080c18);
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.15;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+
+.orb1 { width: 400px; height: 400px; background: var(--accent2); top: -100px; left: -100px; }
+.orb2 { width: 350px; height: 350px; background: var(--accent); bottom: -80px; right: -80px; animation-delay: -4s; }
+.orb3 { width: 200px; height: 200px; background: var(--gold); top: 50%; left: 50%; animation-delay: -2s; }
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(20px, -20px) scale(1.05); }
+  66%       { transform: translate(-15px, 10px) scale(0.95); }
+}
+
+/* Bus road animation */
+.road-animation {
+  position: fixed;
+  bottom: 0; left: 0;
+  width: 100%; height: 80px;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.3;
+}
+
+.road-line {
+  position: absolute;
+  bottom: 35px; height: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: roadMove 3s linear infinite;
+  border-radius: 2px;
+}
+
+.road-line:nth-child(1) { width: 100px; animation-delay: 0s; }
+.road-line:nth-child(2) { width: 60px; animation-delay: -1s; }
+.road-line:nth-child(3) { width: 120px; animation-delay: -2s; }
+
+@keyframes roadMove {
+  from { left: -150px; }
+  to   { left: 110%; }
+}
+
+/* ====== GLASS CARD ====== */
+.login-card {
+  position: relative; z-index: 10;
+  background: rgba(15,21,40,0.85);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 28px;
+  padding: 50px 44px;
+  width: 420px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+  animation: slideUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-logo {
+  width: 70px; height: 70px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 0 30px rgba(0,212,255,0.4);
+  animation: logoPulse 3s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(0,212,255,0.4); }
+  50%       { box-shadow: 0 0 40px rgba(0,212,255,0.7), 0 0 80px rgba(124,58,237,0.3); }
+}
+
+.card-title {
+  font-size: 1.9rem; font-weight: 800;
+  text-align: center; margin-bottom: 0.35rem;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.card-subtitle {
+  text-align: center; color: rgba(255,255,255,0.45);
+  font-size: 0.9rem; margin-bottom: 2rem; font-weight: 400;
+}
+
+.accent-word {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* Form */
+.form-group { margin-bottom: 1.2rem; }
+
+.form-label {
+  display: block; font-size: 0.8rem; font-weight: 600;
+  color: rgba(255,255,255,0.5); margin-bottom: 7px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.input-wrapper { position: relative; }
+
+.form-icon {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,0.3); font-size: 15px;
+  pointer-events: none;
+  transition: color 0.3s;
+}
+
+.form-input {
+  width: 100%; padding: 13px 16px 13px 44px;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  color: #fff;
+  font-family: var(--font); font-size: 1rem;
+  transition: all 0.3s;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--accent);
+  background: rgba(0,212,255,0.07);
+  box-shadow: 0 0 0 4px rgba(0,212,255,0.1);
+}
+
+.form-input:focus + .form-icon,
+.input-wrapper:focus-within .form-icon { color: var(--accent); }
+
+.form-input::placeholder { color: rgba(255,255,255,0.25); }
+
+/* Toggle password */
+.toggle-pass {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  cursor: pointer; color: rgba(255,255,255,0.3);
+  background: none; border: none; font-size: 15px;
+  transition: color 0.3s;
+}
+.toggle-pass:hover { color: var(--accent); }
+
+/* Alert */
+.form-error {
+  background: rgba(239,68,68,0.12);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 1.2rem;
+  color: #fca5a5; font-size: 0.9rem;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* Submit Button */
+.btn-submit {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 50px;
+  color: white; font-family: var(--font);
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.5px;
+  transition: all 0.3s;
+  box-shadow: 0 6px 25px rgba(0,212,255,0.4);
+  margin-top: 0.5rem;
+  position: relative; overflow: hidden;
+}
+
+.btn-submit::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  transition: left 0.5s;
+}
+
+.btn-submit:hover::before { left: 100%; }
+
+.btn-submit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 35px rgba(0,212,255,0.6);
+}
+
+.btn-submit:active { transform: translateY(0); }
+
+/* Footer link */
+.card-footer-txt {
+  text-align: center; margin-top: 1.5rem;
+  color: rgba(255,255,255,0.4); font-size: 0.9rem;
+}
+
+.card-footer-txt a {
+  color: var(--accent); text-decoration: none; font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.card-footer-txt a:hover { opacity: 0.8; text-decoration: underline; }
+
+.divider-wrap {
+  display: flex; align-items: center; gap: 12px;
+  margin: 1.5rem 0; color: rgba(255,255,255,0.2); font-size: 0.8rem;
+}
+
+.divider-line {
+  flex: 1; height: 1px;
+  background: rgba(255,255,255,0.08);
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-canvas">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+</div>
+
+<div class="road-animation">
+  <div class="road-line"></div>
+  <div class="road-line"></div>
+  <div class="road-line"></div>
+</div>
+
+<div class="login-card">
+
+  <div class="card-logo">🚌</div>
+
+  <h1 class="card-title">Welcome <span class="accent-word">Back</span></h1>
+  <p class="card-subtitle">Sign in to your BusGo account</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="form-error">
+        <i class="fa fa-exclamation-circle"></i> {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if error %}
+    <div class="form-error"><i class="fa fa-exclamation-circle"></i> {{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{% url 'login' %}">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <div class="input-wrapper">
+        <input type="text" name="username" class="form-input" placeholder="Enter your username" required id="loginUsername">
+        <i class="fa fa-user form-icon"></i>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrapper">
+        <input type="password" name="password" class="form-input" placeholder="Enter your password" required id="loginPassword">
+        <i class="fa fa-lock form-icon"></i>
+        <button type="button" class="toggle-pass" onclick="togglePass()"><i class="fa fa-eye" id="eyeIcon"></i></button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit">
+      <i class="fa fa-sign-in-alt me-2"></i> Sign In
+    </button>
+  </form>
+
+  <div class="divider-wrap">
+    <div class="divider-line"></div>
+    <span>OR</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <p class="card-footer-txt">
+    New to BusGo? <a href="{% url 'register' %}">Create account</a>
+  </p>
+
+</div>
+
+<script>
+function togglePass() {
+  const input = document.getElementById('loginPassword');
+  const icon = document.getElementById('eyeIcon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fa fa-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'fa fa-eye';
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register – BusGo</title>
+<meta name="description" content="Create your BusGo account">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --gold: #fbbf24;
+  --success: #10b981;
+  --bg: #080c18;
+  --font: 'Outfit', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse at 70% 30%, rgba(124,58,237,0.2) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 70%, rgba(0,212,255,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(251,191,36,0.08) 0%, transparent 40%),
+    linear-gradient(160deg, #080c18, #0f1528, #080c18);
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.12;
+  animation: orbFloat 10s ease-in-out infinite;
+}
+.orb1 { width: 450px; height: 450px; background: var(--accent2); top: -100px; right: -100px; }
+.orb2 { width: 300px; height: 300px; background: var(--success); bottom: -50px; left: -50px; animation-delay: -5s; }
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0,0); }
+  50%       { transform: translate(-20px, 15px); }
+}
+
+/* Floating bus icons */
+.floating-icons {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+
+.float-icon {
+  position: absolute;
+  font-size: 2rem;
+  opacity: 0.04;
+  animation: floatIcon linear infinite;
+}
+
+@keyframes floatIcon {
+  from { transform: translateY(110vh) rotate(0deg); }
+  to   { transform: translateY(-10vh) rotate(360deg); }
+}
+
+.register-card {
+  position: relative; z-index: 10;
+  background: rgba(15,21,40,0.88);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(0,212,255,0.18);
+  border-radius: 28px;
+  padding: 46px 44px;
+  width: 440px;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04);
+  animation: cardIn 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(50px) scale(0.92); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-logo {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; margin-bottom: 1.2rem;
+}
+
+.logo-icon {
+  width: 55px; height: 55px;
+  background: linear-gradient(135deg, var(--success), #059669);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 0 30px rgba(16,185,129,0.4);
+  animation: logoPulse 3s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(16,185,129,0.4); }
+  50%       { box-shadow: 0 0 40px rgba(16,185,129,0.7); }
+}
+
+.card-title {
+  font-size: 1.8rem; font-weight: 800;
+  text-align: center; margin-bottom: 0.3rem; color: #fff;
+}
+
+.card-subtitle {
+  text-align: center; color: rgba(255,255,255,0.4);
+  font-size: 0.88rem; margin-bottom: 1.8rem;
+}
+
+.accent-word {
+  background: linear-gradient(90deg, var(--success), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* Progress steps */
+.steps-bar {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; margin-bottom: 2rem;
+}
+
+.step-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: all 0.3s;
+}
+
+.step-dot.active {
+  width: 24px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--success), var(--accent));
+}
+
+.step-dot.done {
+  background: var(--success);
+}
+
+/* Form */
+.form-group { margin-bottom: 1.15rem; }
+
+.form-label {
+  display: block; font-size: 0.79rem; font-weight: 600;
+  color: rgba(255,255,255,0.45); margin-bottom: 7px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.input-wrapper { position: relative; }
+
+.form-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: rgba(255,255,255,0.25); font-size: 15px; pointer-events: none;
+  transition: color 0.3s;
+}
+
+.form-input {
+  width: 100%; padding: 13px 16px 13px 44px;
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  color: #fff; font-family: var(--font); font-size: 1rem;
+  transition: all 0.3s; outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--success);
+  background: rgba(16,185,129,0.06);
+  box-shadow: 0 0 0 4px rgba(16,185,129,0.1);
+}
+
+.form-input:focus ~ .form-icon { color: var(--success); }
+.input-wrapper:focus-within .form-icon { color: var(--success); }
+
+.form-input::placeholder { color: rgba(255,255,255,0.2); }
+
+/* Password strength */
+.pw-strength { margin-top: 8px; }
+.strength-bar {
+  height: 4px; border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden; margin-bottom: 4px;
+}
+.strength-fill {
+  height: 100%; border-radius: 2px;
+  width: 0%; transition: width 0.4s, background 0.4s;
+}
+.strength-text { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+/* Message */
+.msg-box {
+  border-radius: 12px; padding: 10px 14px; margin-bottom: 1.2rem;
+  font-size: 0.9rem; display: flex; align-items: center; gap: 8px;
+}
+
+.msg-success {
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #6ee7b7;
+}
+
+.msg-error {
+  background: rgba(239,68,68,0.12);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+
+/* Submit Button */
+.btn-submit {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--success), #059669);
+  border: none; border-radius: 50px;
+  color: white; font-family: var(--font);
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.5px;
+  transition: all 0.3s;
+  box-shadow: 0 6px 25px rgba(16,185,129,0.4);
+  margin-top: 0.6rem;
+  position: relative; overflow: hidden;
+}
+
+.btn-submit::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transition: left 0.5s;
+}
+
+.btn-submit:hover::before { left: 100%; }
+.btn-submit:hover { transform: translateY(-3px); box-shadow: 0 10px 35px rgba(16,185,129,0.6); }
+.btn-submit:active { transform: translateY(0); }
+
+.card-footer-txt {
+  text-align: center; margin-top: 1.4rem;
+  color: rgba(255,255,255,0.4); font-size: 0.88rem;
+}
+
+.card-footer-txt a {
+  color: var(--accent); text-decoration: none; font-weight: 600;
+}
+.card-footer-txt a:hover { text-decoration: underline; }
+
+/* Terms */
+.terms-note {
+  font-size: 0.77rem; color: rgba(255,255,255,0.3);
+  text-align: center; margin-top: 1rem;
+}
+
+.terms-note a { color: var(--accent); text-decoration: none; }
+
+/* toggle pass */
+.toggle-pass {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  cursor: pointer; color: rgba(255,255,255,0.3);
+  background: none; border: none; font-size: 15px;
+  transition: color 0.3s;
+}
+.toggle-pass:hover { color: var(--success); }
+</style>
+</head>
+
+<body>
+
+<div class="bg-canvas">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+</div>
+
+<div class="floating-icons" id="floatingIcons"></div>
+
+<div class="register-card">
+
+  <div class="card-logo">
+    <div class="logo-icon">✨</div>
+  </div>
+
+  <h1 class="card-title">Join <span class="accent-word">BusGo</span></h1>
+  <p class="card-subtitle">Create your account and start booking</p>
+
+  <div class="steps-bar">
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="msg-box {% if message.tags == 'success' %}msg-success{% else %}msg-error{% endif %}">
+        <i class="fa {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" id="registerForm">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <div class="input-wrapper">
+        <input type="text" name="username" class="form-input" placeholder="Choose a unique username" required id="regUsername">
+        <i class="fa fa-at form-icon"></i>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <div class="input-wrapper">
+        <input type="email" name="email" class="form-input" placeholder="your@email.com" required>
+        <i class="fa fa-envelope form-icon"></i>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrapper">
+        <input type="password" name="password" class="form-input" placeholder="Create a strong password" required id="regPassword" oninput="checkStrength(this.value)">
+        <i class="fa fa-lock form-icon"></i>
+        <button type="button" class="toggle-pass" onclick="toggleRegPass()"><i class="fa fa-eye" id="regEyeIcon"></i></button>
+      </div>
+      <div class="pw-strength">
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <span class="strength-text" id="strengthText">Enter password to check strength</span>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit">
+      <i class="fa fa-user-plus me-2"></i> Create Account
+    </button>
+  </form>
+
+  <p class="card-footer-txt">
+    Already have an account? <a href="{% url 'login' %}">Sign in</a>
+  </p>
+
+  <p class="terms-note">
+    By registering you agree to our <a href="#">Terms of Service</a> & <a href="#">Privacy Policy</a>
+  </p>
+
+</div>
+
+<script>
+// Floating icon particles
+const icons = ['🚌','🎫','🗺️','✈️','🚕'];
+const container = document.getElementById('floatingIcons');
+for(let i = 0; i < 10; i++) {
+  const el = document.createElement('div');
+  el.className = 'float-icon';
+  el.textContent = icons[i % icons.length];
+  el.style.cssText = `left:${Math.random()*100}%;animation-duration:${12+Math.random()*10}s;animation-delay:${-Math.random()*15}s;font-size:${1+Math.random()*2}rem`;
+  container.appendChild(el);
+}
+
+// Password strength
+function checkStrength(pw) {
+  const fill = document.getElementById('strengthFill');
+  const text = document.getElementById('strengthText');
+  let score = 0;
+  if(pw.length >= 8) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    {w:'0%',   c:'#ef4444', t:'Too weak'},
+    {w:'25%',  c:'#ef4444', t:'Weak'},
+    {w:'50%',  c:'#f59e0b', t:'Fair'},
+    {w:'75%',  c:'#3b82f6', t:'Good'},
+    {w:'100%', c:'#10b981', t:'Strong 💪'}
+  ];
+  fill.style.width = levels[score].w;
+  fill.style.background = levels[score].c;
+  text.textContent = pw.length ? levels[score].t : 'Enter password to check strength';
+  text.style.color = levels[score].c;
+}
+
+// Toggle password visibility
+function toggleRegPass() {
+  const input = document.getElementById('regPassword');
+  const icon = document.getElementById('regEyeIcon');
+  if(input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fa fa-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'fa fa-eye';
+  }
+}
+
+// Step progress
+const inputs = document.querySelectorAll('.form-input');
+const dots = document.querySelectorAll('.step-dot');
+
+inputs.forEach((inp, idx) => {
+  inp.addEventListener('change', () => {
+    if(idx < dots.length) {
+      dots[idx].classList.remove('active');
+      dots[idx].classList.add('done');
+      if(idx + 1 < dots.length) dots[idx+1].classList.add('active');
+    }
+  });
+});
+</script>
+
+</body>
+</html>

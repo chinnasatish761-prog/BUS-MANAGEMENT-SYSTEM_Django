@@ -1,0 +1,792 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+/* ====== BOOKING PAGE ====== */
+.booking-container {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 0 1.2rem;
+}
+
+/* Page header */
+.booking-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.back-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  transition: all 0.3s;
+  font-size: 1rem;
+}
+
+.back-btn:hover {
+  border-color: rgba(0,212,255,0.4);
+  color: #00d4ff;
+  background: rgba(0,212,255,0.06);
+}
+
+.header-text h1 {
+  font-size: 1.8rem; font-weight: 900; color: #fff; letter-spacing: -0.5px;
+}
+
+.header-text p { color: rgba(255,255,255,0.4); font-size: 0.9rem; margin-top: 2px; }
+
+.gradient-text {
+  background: linear-gradient(90deg, #00d4ff, #7c3aed);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* Two-column grid */
+.booking-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ==== LEFT: Seat map ==== */
+.seat-section {
+  animation: fadeInUp 0.5s ease 0.1s both;
+}
+
+.section-card {
+  background: rgba(15,21,40,0.85);
+  border: 1px solid rgba(0,212,255,0.12);
+  border-radius: 22px;
+  padding: 2rem;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+  margin-bottom: 1.5rem;
+}
+
+.card-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 1.5rem; padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.card-header-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.2));
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.card-header h2 {
+  font-size: 1.1rem; font-weight: 700; color: #fff;
+}
+
+.card-header span { font-size: 0.82rem; color: rgba(255,255,255,0.4); }
+
+/* Bus detail row */
+.bus-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.detail-box {
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+}
+
+.detail-label {
+  font-size: 0.73rem; color: rgba(255,255,255,0.35);
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;
+}
+
+.detail-value {
+  font-size: 0.95rem; font-weight: 600; color: #e2e8f0;
+}
+
+.detail-highlight { color: #fbbf24 !important; }
+
+/* ====== BUS LAYOUT ====== */
+.bus-layout {
+  max-width: 480px;
+  margin: 0 auto;
+  background: linear-gradient(175deg, #0a1628, #0d1b30);
+  border: 2px solid rgba(0,212,255,0.2);
+  border-radius: 40px 40px 20px 20px;
+  padding: 85px 25px 40px;
+  position: relative;
+  box-shadow: 0 0 60px rgba(0,212,255,0.08), inset 0 0 50px rgba(0,0,0,0.5);
+}
+
+/* Bus roof gradient line */
+.bus-layout::before {
+  content: '';
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 65%; height: 5px;
+  background: linear-gradient(90deg, transparent, #00d4ff, #7c3aed, transparent);
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 0 20px rgba(0,212,255,0.5);
+}
+
+.bus-windows { position: absolute; top: 20px; left: 100px; font-size: 17px; letter-spacing: 12px; opacity: 0.7; }
+.driver { font-size: 26px; position: absolute; top: 38px; left: 20px; filter: drop-shadow(0 0 8px #00d4ff); }
+.bus-door { position: absolute; top: 72px; left: 11px; font-size: 18px; }
+
+.row-seats {
+  display: grid;
+  grid-template-columns: 62px 62px 32px 62px 62px;
+  gap: 12px;
+  margin-bottom: 14px;
+  justify-content: center;
+}
+
+/* Seats */
+.seat {
+  width: 60px; height: 42px;
+  background: linear-gradient(145deg, #1e3a5f, #152940);
+  border: 1.5px solid rgba(0,212,255,0.3);
+  border-radius: 11px 11px 6px 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: #00d4ff; font-weight: 700; font-size: 11px;
+  position: relative; cursor: pointer;
+  transition: all 0.2s; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+  font-family: 'Outfit', sans-serif;
+  text-align: center; line-height: 1.2;
+}
+
+.seat::before {
+  content: '';
+  position: absolute; top: -9px; width: 40px; height: 9px;
+  background: linear-gradient(145deg, #1e4a7f, #163660);
+  border: 1.5px solid rgba(0,212,255,0.2);
+  border-radius: 5px 5px 0 0;
+}
+
+.seat:hover, .seat.available:hover {
+  transform: scale(1.08) translateY(-3px);
+  box-shadow: 0 0 20px rgba(0,212,255,0.3), 0 8px 20px rgba(0,0,0,0.4);
+  border-color: #00d4ff;
+}
+
+.booked {
+  background: linear-gradient(145deg, #3d1515, #2a0e0e) !important;
+  border-color: rgba(239,68,68,0.35) !important;
+  color: #ef4444 !important;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.4) !important;
+}
+
+.booked::before { background: linear-gradient(145deg, #4d1a1a, #380e0e) !important; border-color: rgba(239,68,68,0.2) !important; }
+
+.window { border-color: rgba(251,191,36,0.35) !important; }
+.window::before { border-color: rgba(251,191,36,0.2) !important; }
+
+.emergency {
+  text-align: center; margin: 14px 0; padding: 8px;
+  border: 1.5px dashed rgba(239,68,68,0.4);
+  color: #ef4444; font-weight: 700; border-radius: 8px;
+  background: rgba(239,68,68,0.04); font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.seat-wrapper { cursor: pointer; }
+.seat-checkbox { display: none; }
+
+.seat-checkbox:checked + .seat {
+  background: linear-gradient(145deg, #92400e, #78350f) !important;
+  border-color: #fbbf24 !important;
+  color: #fbbf24 !important;
+  box-shadow: 0 0 20px rgba(251,191,36,0.5), 0 6px 20px rgba(0,0,0,0.4) !important;
+}
+
+.seat-checkbox:checked + .seat::before {
+  background: linear-gradient(145deg, #a35010, #8b3e0c) !important;
+  border-color: rgba(251,191,36,0.4) !important;
+}
+
+/* Legend */
+.seat-legend {
+  display: flex; gap: 16px; justify-content: center;
+  flex-wrap: wrap; margin-top: 1.5rem; margin-bottom: 0.5rem;
+}
+
+.legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.8rem; color: rgba(255,255,255,0.5);
+}
+
+.legend-swatch {
+  width: 20px; height: 14px; border-radius: 4px;
+  border: 1.5px solid;
+}
+
+.sw-available { background: linear-gradient(145deg, #1e3a5f, #152940); border-color: rgba(0,212,255,0.4); }
+.sw-selected  { background: linear-gradient(145deg, #92400e, #78350f); border-color: #fbbf24; }
+.sw-booked    { background: linear-gradient(145deg, #3d1515, #2a0e0e); border-color: rgba(239,68,68,0.4); }
+.sw-window    { background: linear-gradient(145deg, #1e3a5f, #152940); border-color: rgba(251,191,36,0.4); }
+
+/* ==== RIGHT: Booking summary & payment ==== */
+.summary-section {
+  position: sticky; top: 90px;
+  animation: fadeInUp 0.5s ease 0.2s both;
+}
+
+/* Selected seats live display */
+.selection-display {
+  background: rgba(0,212,255,0.06);
+  border: 1px solid rgba(0,212,255,0.18);
+  border-radius: 16px;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.selection-header {
+  font-size: 0.8rem; font-weight: 600;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 0.8rem;
+}
+
+.seats-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+
+.seat-chip {
+  padding: 4px 12px; border-radius: 50px;
+  background: rgba(251,191,36,0.15);
+  border: 1px solid rgba(251,191,36,0.35);
+  color: #fbbf24; font-size: 0.82rem; font-weight: 700;
+  animation: chipIn 0.3s ease;
+}
+
+@keyframes chipIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.no-seats { color: rgba(255,255,255,0.25); font-size: 0.85rem; align-self: center; }
+
+/* Price breakdown */
+.price-breakdown {
+  padding: 1.2rem 1.5rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  margin-bottom: 1rem;
+}
+
+.price-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0; font-size: 0.9rem;
+}
+
+.price-row-label { color: rgba(255,255,255,0.5); }
+.price-row-val   { color: rgba(255,255,255,0.8); font-weight: 500; }
+
+.price-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 8px 0; }
+
+.price-total { font-size: 1.2rem; font-weight: 900; }
+.price-total .price-row-label { color: rgba(255,255,255,0.8); }
+.price-total .price-row-val   { color: #fbbf24; font-size: 1.4rem; }
+
+/* Payment method */
+.payment-section { margin-bottom: 1rem; }
+
+.pay-label {
+  font-size: 0.8rem; font-weight: 700;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 10px; display: block;
+}
+
+.payment-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.pay-option {
+  display: none; /* hidden radio */
+}
+
+.pay-label-btn {
+  padding: 12px 8px; text-align: center;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: 12px; cursor: pointer;
+  transition: all 0.25s; font-size: 0.78rem;
+  color: rgba(255,255,255,0.5); font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+}
+
+.pay-option:checked + .pay-label-btn {
+  background: rgba(0,212,255,0.1);
+  border-color: rgba(0,212,255,0.4);
+  color: #00d4ff;
+  box-shadow: 0 0 15px rgba(0,212,255,0.15);
+}
+
+.pay-label-btn:hover {
+  border-color: rgba(0,212,255,0.25);
+  color: rgba(255,255,255,0.8);
+}
+
+.pay-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+
+/* Submit button */
+.btn-confirm {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, #00d4ff, #7c3aed);
+  border: none; border-radius: 50px;
+  color: white; font-family: 'Outfit', sans-serif;
+  font-size: 1.05rem; font-weight: 800;
+  cursor: pointer; letter-spacing: 0.3px;
+  transition: all 0.3s;
+  box-shadow: 0 8px 30px rgba(0,212,255,0.35);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  position: relative; overflow: hidden;
+}
+
+.btn-confirm::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transition: left 0.5s;
+}
+
+.btn-confirm:hover::before { left: 100%; }
+
+.btn-confirm:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 45px rgba(0,212,255,0.55);
+}
+
+.btn-confirm:disabled {
+  opacity: 0.5; cursor: not-allowed; transform: none !important;
+}
+
+.secure-note {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; margin-top: 10px;
+  font-size: 0.78rem; color: rgba(255,255,255,0.25);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .booking-grid { grid-template-columns: 1fr; }
+  .summary-section { position: static; }
+}
+</style>
+
+<div class="booking-container">
+
+  <!-- Header -->
+  <div class="booking-header">
+    <a href="{% url 'search_bus' %}" class="back-btn"><i class="fa fa-arrow-left"></i></a>
+    <div class="header-text">
+      <h1>🚌 Book Your <span class="gradient-text">Seat</span></h1>
+      <p>{{ bus.name }} &nbsp;|&nbsp; {{ bus.source }} → {{ bus.destination }}</p>
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'confirm_booking' bus.id %}" id="bookingForm">
+    {% csrf_token %}
+
+    <div class="booking-grid">
+
+      <!-- ==== LEFT COLUMN ==== -->
+      <div class="seat-section">
+
+        <!-- Bus Details Card -->
+        <div class="section-card">
+          <div class="card-header">
+            <div class="card-header-icon">🗺️</div>
+            <div><h2>Bus Information</h2><span>{{ bus.number }}</span></div>
+          </div>
+          <div class="bus-detail-grid">
+            <div class="detail-box">
+              <div class="detail-label">Bus Name</div>
+              <div class="detail-value">{{ bus.name }}</div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-label">Route</div>
+              <div class="detail-value">{{ bus.source }} → {{ bus.destination }}</div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-label">Date & Time</div>
+              <div class="detail-value">{{ bus.date }} at {{ bus.time }}</div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-label">Available Seats</div>
+              <div class="detail-value detail-highlight">{{ bus.available_seats }} remaining</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seat Map Card -->
+        <div class="section-card">
+          <div class="card-header">
+            <div class="card-header-icon">💺</div>
+            <div><h2>Select Your Seat</h2><span>Click to select, click again to deselect</span></div>
+          </div>
+
+          <!-- BUS VISUAL -->
+          <div class="bus-layout">
+
+            <div class="bus-windows">🪟 🪟 🪟 🪟 🪟 🪟</div>
+            <div class="driver">🛞</div>
+            <div class="bus-door">🚪</div>
+
+            {% for seat in seats %}
+
+              {% if forloop.counter0|divisibleby:4 %}
+              <div class="row-seats">
+              {% endif %}
+
+              {% if seat.is_booked %}
+                <div class="seat booked {% if forloop.counter0|divisibleby:4 or forloop.counter|divisibleby:4 %}window{% endif %}">
+                  <span>{{ seat.seat_number }}<br>❌</span>
+                </div>
+
+              {% else %}
+                <label class="seat-wrapper">
+                  <input type="checkbox" name="seats" value="{{ seat.seat_number }}" class="seat-checkbox">
+                  <div class="seat available {% if forloop.counter0|divisibleby:4 or forloop.counter|divisibleby:4 %}window{% endif %}">
+                    <span>{% if forloop.counter0|divisibleby:4 or forloop.counter|divisibleby:4 %}🪟<br>{% endif %}{{ seat.seat_number }}</span>
+                  </div>
+                </label>
+              {% endif %}
+
+              {% if forloop.counter|divisibleby:4 %}
+              </div>
+              {% endif %}
+
+              {% if forloop.counter == 8 %}
+              <div class="emergency">🚨 Emergency Exit Row</div>
+              {% endif %}
+
+            {% endfor %}
+
+          </div><!-- /bus-layout -->
+
+          <!-- Legend -->
+          <div class="seat-legend">
+            <div class="legend-item"><div class="legend-swatch sw-available"></div> Available</div>
+            <div class="legend-item"><div class="legend-swatch sw-selected"></div> Selected</div>
+            <div class="legend-item"><div class="legend-swatch sw-booked"></div> Booked</div>
+            <div class="legend-item"><div class="legend-swatch sw-window"></div> Window</div>
+          </div>
+
+        </div><!-- /seat card -->
+      </div><!-- /left -->
+
+
+      <!-- ==== RIGHT COLUMN ==== -->
+      <div class="summary-section">
+
+        <!-- Line selection display -->
+        <div class="section-card" style="margin-bottom:1rem;">
+          <div class="card-header" style="margin-bottom:0.8rem;">
+            <div class="card-header-icon">💺</div>
+            <div><h2>Selected Seats</h2></div>
+          </div>
+          <div class="seats-chips" id="seatsDisplay">
+            <span class="no-seats">No seats selected</span>
+          </div>
+        </div>
+
+        <!-- Price breakdown -->
+        <div class="section-card" style="margin-bottom:1rem;">
+          <div class="card-header" style="margin-bottom:0.8rem;">
+            <div class="card-header-icon">💰</div>
+            <div><h2>Price Breakdown</h2></div>
+          </div>
+          <div class="price-breakdown" style="border:none;padding:0;background:none;">
+            <div class="price-row">
+              <span class="price-row-label">Seats × Price</span>
+              <span class="price-row-val" id="baseDisplay">₹0.00</span>
+            </div>
+            <div class="price-row">
+              <span class="price-row-label">GST (13.5%)</span>
+              <span class="price-row-val" id="gstDisplay">₹0.00</span>
+            </div>
+            <div class="price-divider"></div>
+            <div class="price-row price-total">
+              <span class="price-row-label">Total Payable</span>
+              <span class="price-row-val" id="totalDisplay">₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment method -->
+        <div class="section-card" style="margin-bottom:1rem;">
+          <span class="pay-label">Payment Method</span>
+          <div class="payment-options">
+            <div>
+              <input type="radio" name="payment_method" value="upi" class="pay-option" id="payUPI">
+              <label for="payUPI" class="pay-label-btn">
+                <span class="pay-icon">📱</span>UPI
+              </label>
+            </div>
+            <div>
+              <input type="radio" name="payment_method" value="card" class="pay-option" id="payCard">
+              <label for="payCard" class="pay-label-btn">
+                <span class="pay-icon">💳</span>Card
+              </label>
+            </div>
+            <div>
+              <input type="radio" name="payment_method" value="netbanking" class="pay-option" id="payNB">
+              <label for="payNB" class="pay-label-btn">
+                <span class="pay-icon">🏦</span>NetBanking
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirm Button -->
+        <button type="submit" class="btn-confirm" id="confirmBtn" disabled>
+          <i class="fa fa-lock"></i> Confirm &amp; Pay
+        </button>
+        <div class="secure-note">
+          <i class="fa fa-shield-alt"></i>
+          100% Secure Payment &amp; Instant E-Ticket
+        </div>
+
+      </div><!-- /right -->
+
+    </div><!-- /grid -->
+  </form>
+
+</div>
+
+<script>
+const seatPrice = {{ bus.price }};
+const gstRate = 0.135;
+
+const checkboxes    = document.querySelectorAll('.seat-checkbox');
+const seatsDisplay  = document.getElementById('seatsDisplay');
+const baseDisplay   = document.getElementById('baseDisplay');
+const gstDisplay    = document.getElementById('gstDisplay');
+const totalDisplay  = document.getElementById('totalDisplay');
+const confirmBtn    = document.getElementById('confirmBtn');
+
+function updateUI() {
+  const selected = [...checkboxes].filter(c => c.checked).map(c => c.value);
+  
+  // Chips
+  if(selected.length === 0) {
+    seatsDisplay.innerHTML = '<span class="no-seats">No seats selected</span>';
+  } else {
+    seatsDisplay.innerHTML = selected.map(s => `<div class="seat-chip">${s}</div>`).join('');
+  }
+
+  // Pricing
+  const base = selected.length * seatPrice;
+  const gst  = base * gstRate;
+  const total = base + gst;
+
+  baseDisplay.textContent  = '₹' + base.toFixed(2);
+  gstDisplay.textContent   = '₹' + gst.toFixed(2);
+  totalDisplay.textContent = '₹' + total.toFixed(2);
+
+  confirmBtn.disabled = selected.length === 0;
+}
+
+checkboxes.forEach(cb => cb.addEventListener('change', updateUI));
+
+// Form validation → show payment modal instead
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+  const selected = [...checkboxes].filter(c => c.checked);
+  const payment  = document.querySelector('input[name="payment_method"]:checked');
+
+  if(selected.length === 0) {
+    e.preventDefault();
+    alert('Please select at least one seat!');
+    return;
+  }
+  if(!payment) {
+    e.preventDefault();
+    alert('Please choose a payment method!');
+    return;
+  }
+
+  // Intercept and show confirmation modal
+  e.preventDefault();
+  showPaymentModal(selected.map(c => c.value), payment.value);
+});
+
+// ====== PAYMENT CONFIRMATION MODAL ======
+function showPaymentModal(seats, payMethod) {
+  const base  = seats.length * seatPrice;
+  const gst   = base * 0.135;
+  const total = base + gst;
+
+  const payIcons = { upi: '📱', card: '💳', netbanking: '🏦' };
+  const payNames = { upi: 'UPI Payment', card: 'Card Payment', netbanking: 'Net Banking' };
+
+  document.getElementById('pm-seats').textContent  = seats.join(', ');
+  document.getElementById('pm-amount').textContent = '₹' + total.toFixed(2);
+  document.getElementById('pm-method').textContent = (payIcons[payMethod] || '') + ' ' + (payNames[payMethod] || payMethod.toUpperCase());
+  document.getElementById('pm-base').textContent   = '₹' + base.toFixed(2);
+  document.getElementById('pm-gst').textContent    = '₹' + gst.toFixed(2);
+  document.getElementById('pm-total').textContent  = '₹' + total.toFixed(2);
+
+  document.getElementById('paymentModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closePaymentModal() {
+  document.getElementById('paymentModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function confirmAndPay() {
+  // Show processing animation
+  document.getElementById('pm-confirm-btn').style.display = 'none';
+  document.getElementById('pm-cancel-btn').style.display = 'none';
+  document.getElementById('pm-processing').style.display = 'block';
+
+  const steps = [
+    { id: 'step1', text: 'Verifying seat availability...', icon: '🔍' },
+    { id: 'step2', text: 'Processing payment...', icon: '💳' },
+    { id: 'step3', text: 'Confirming booking...', icon: '✅' },
+  ];
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < steps.length) {
+      const el = document.getElementById(steps[i].id);
+      el.classList.add('step-active');
+      setTimeout(() => el.classList.add('step-done'), 400);
+      i++;
+    } else {
+      clearInterval(interval);
+      // Actually submit the form
+      document.getElementById('bookingForm').submit();
+    }
+  }, 900);
+}
+</script>
+
+<!-- ====== PAYMENT CONFIRMATION MODAL ====== -->
+<div id="paymentModal" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(5,8,18,0.92);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:1rem;">
+
+  <div style="background:linear-gradient(160deg,#0f1528,#0a1020);border:1px solid rgba(0,212,255,0.25);border-radius:28px;width:100%;max-width:500px;max-height:90vh;box-shadow:0 30px 80px rgba(0,0,0,0.8),0 0 60px rgba(0,212,255,0.1);animation:payModalIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;overflow-x:hidden;overflow-y:auto;">
+
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,rgba(0,212,255,0.12),rgba(124,58,237,0.15));padding:1.8rem 2rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.06);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#00d4ff,#7c3aed,#fbbf24);"></div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#00d4ff,#7c3aed);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 25px rgba(0,212,255,0.4);">💳</div>
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:800;color:#fff;margin:0 0 2px;">Confirm Payment</h2>
+          <p style="font-size:0.82rem;color:rgba(255,255,255,0.4);margin:0;">Review your booking before paying</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Summary -->
+    <div style="padding:1.5rem 2rem;">
+
+      <!-- Amount hero -->
+      <div style="text-align:center;padding:1rem;background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2);border-radius:16px;margin-bottom:1.4rem;">
+        <div style="font-size:0.78rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Total Payable</div>
+        <div id="pm-amount" style="font-size:2.4rem;font-weight:900;color:#fbbf24;line-height:1;">₹0</div>
+        <div id="pm-method" style="margin-top:6px;font-size:0.88rem;color:rgba(255,255,255,0.5);">via Payment</div>
+      </div>
+
+      <!-- Details grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.2rem;">
+        <div style="padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;">
+          <div style="font-size:0.72rem;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Seats</div>
+          <div id="pm-seats" style="font-size:0.9rem;font-weight:600;color:#e2e8f0;word-break:break-all;">—</div>
+        </div>
+        <div style="padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;">
+          <div style="font-size:0.72rem;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Base Fare</div>
+          <div id="pm-base" style="font-size:0.9rem;font-weight:600;color:#e2e8f0;">₹0</div>
+        </div>
+        <div style="padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;">
+          <div style="font-size:0.72rem;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">GST (13.5%)</div>
+          <div id="pm-gst" style="font-size:0.9rem;font-weight:600;color:#e2e8f0;">₹0</div>
+        </div>
+        <div style="padding:10px 14px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:12px;">
+          <div style="font-size:0.72rem;color:rgba(251,191,36,0.6);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Total</div>
+          <div id="pm-total" style="font-size:0.9rem;font-weight:800;color:#fbbf24;">₹0</div>
+        </div>
+      </div>
+
+      <!-- Processing steps (hidden until pay clicked) -->
+      <div id="pm-processing" style="display:none;margin-bottom:1.2rem;">
+        <div style="background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:14px;padding:1rem 1.2rem;">
+          <div class="pay-step" id="step1" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.35);font-size:0.88rem;transition:all 0.4s;">
+            <span style="font-size:1.1rem;">🔍</span> Verifying seat availability...
+            <span class="step-tick" style="margin-left:auto;display:none;">✅</span>
+          </div>
+          <div class="pay-step" id="step2" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.35);font-size:0.88rem;transition:all 0.4s;">
+            <span style="font-size:1.1rem;">💳</span> Processing payment...
+            <span class="step-tick" style="margin-left:auto;display:none;">✅</span>
+          </div>
+          <div class="pay-step" id="step3" style="display:flex;align-items:center;gap:10px;padding:8px 0;color:rgba(255,255,255,0.35);font-size:0.88rem;transition:all 0.4s;">
+            <span style="font-size:1.1rem;">🎟️</span> Confirming booking...
+            <span class="step-tick" style="margin-left:auto;display:none;">✅</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security note -->
+      <div style="display:flex;align-items:center;gap:7px;font-size:0.78rem;color:rgba(255,255,255,0.25);margin-bottom:1.4rem;">
+        <i class="fa fa-shield-alt" style="color:#10b981;"></i>
+        256-bit SSL encrypted &nbsp;·&nbsp; Instant E-Ticket on success
+      </div>
+
+      <!-- Action buttons -->
+      <div style="display:flex;gap:10px;">
+        <button id="pm-cancel-btn" onclick="closePaymentModal()" style="flex:1;padding:13px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;color:rgba(255,255,255,0.6);font-family:'Outfit',sans-serif;font-weight:600;font-size:0.95rem;cursor:pointer;transition:all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+          ✕ Cancel
+        </button>
+        <button id="pm-confirm-btn" onclick="confirmAndPay()" style="flex:2;padding:13px;background:linear-gradient(135deg,#00d4ff,#7c3aed);border:none;border-radius:14px;color:white;font-family:'Outfit',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:all 0.3s;box-shadow:0 6px 25px rgba(0,212,255,0.35);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+          🔒 Pay ₹<span id="pm-confirm-amount">0</span> Now
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes payModalIn {
+  from { opacity:0; transform:scale(0.88) translateY(30px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+
+.step-active { color: rgba(255,255,255,0.9) !important; }
+.step-active span:first-child { filter: drop-shadow(0 0 6px #00d4ff); }
+.step-done .step-tick { display:inline !important; }
+.step-done { color: #10b981 !important; }
+</style>
+
+<script>
+// Also update the pay now button amount when modal opens
+const origShowModal = showPaymentModal;
+window.showPaymentModal = function(seats, payMethod) {
+  origShowModal(seats, payMethod);
+  // sync confirm button amount
+  const base  = seats.length * seatPrice;
+  const total = (base + base * 0.135);
+  const el = document.getElementById('pm-confirm-amount');
+  if(el) el.textContent = total.toFixed(2);
+};
+</script>
+
+{% endblock %}
